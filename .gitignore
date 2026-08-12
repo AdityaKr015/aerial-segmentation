@@ -1,0 +1,14 @@
+# Data (large, re-downloadable)
+*.zip
+LandCover.ai/
+aerial_segmentation_dataset/
+# Kaggle notebook outputs
+output/
+outputs/
+archive/
+results/
+week4_outputs/
+week5_outputs/
+# Python
+__pycache__/
+*.pyc
