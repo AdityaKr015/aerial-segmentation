@@ -74,7 +74,7 @@ def predict(img_rgb):
 
 demo = gr.Interface(
     fn=predict,
-    inputs=gr.Image(type="numpy", label="Aerial image (RGB)"),
+    inputs=gr.Image(type="numpy", label="Aerial image (RGB)", sources=["upload"]),
     outputs=[
         gr.Image(type="numpy", label="Segmentation overlay"),
         gr.Image(type="numpy", label="Predicted classes"),
