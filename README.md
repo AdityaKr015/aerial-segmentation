@@ -12,6 +12,25 @@ pretrained-encoder model, evaluated rigorously and shipped as a deployed demo.
 
 ---
 
+## Problem
+
+Given an aerial/drone image, assign every pixel to one of five land-cover
+classes — `background, building, woodland, water, road`. Formally:
+
+```
+input:  RGB image  I ∈ R^(H×W×3)
+output: class map  M ∈ {0, ..., 4}^(H×W)
+model:  fθ(I) → M, trained with a weighted pixel-wise loss
+```
+
+Aerial imagery is heavily class-imbalanced (background/vegetation dominate),
+so the main challenge is recovering the rare but important classes (building,
+road). Outputs support **urban planning** (tracking green space, paved area,
+building footprint), **disaster response** (pre/post-event damage extent), and
+**infrastructure monitoring** (flagging unauthorized construction).
+
+---
+
 ## Research question
 
 > How much does an ImageNet-pretrained EfficientNet-B0 encoder improve
@@ -25,9 +44,10 @@ conditions.
 
 ## Dataset
 
-[LandCover.ai](https://zenodo.org/record/5293908) — 41 high-resolution aerial
-orthophotos (~9000×9000 px each), tiled into 512×512 patches with the official
-splitter (edge patches dropped), so results are comparable to published
+[LandCover.ai](https://zenodo.org/record/5293908) — 41 aerial orthophotos of
+Poland covering **216 km²**: 33 at 25 cm resolution (~9000×9500 px) and 8 at
+50 cm (~4200×4700 px). Tiled into 512×512 patches with the official splitter
+(stride-512 grid, edge tiles dropped), so results are comparable to published
 benchmarks.
 
 | Split | Tiles |
@@ -37,9 +57,18 @@ benchmarks.
 | Test | 1,602 |
 | **Total** | **10,674** |
 
-**Classes:** Background, Building, Woodland, Water, Road (single-channel masks,
-pixel value = class id). Class distribution is heavily imbalanced (background
-dominates), which motivates the Dice+Focal loss used later.
+**Classes** (single-channel masks, pixel value = class id), with area coverage:
+
+| Class | Area (km²) | Label |
+|---|---:|---:|
+| Background | 125.75 | 0 |
+| Building | 1.85 | 1 |
+| Woodland | 72.02 | 2 |
+| Water | 13.15 | 3 |
+| Road | 3.50 | 4 |
+
+Background + woodland cover ~92% of pixels while building (~0.9%) and road
+(~1.6%) are rare — this imbalance motivates the weighted losses used later.
 
 ---
 
@@ -51,6 +80,19 @@ dominates), which motivates the Dice+Focal loss used later.
 | Loss | plain cross-entropy | 0.5·Dice + 0.5·Focal (γ=2) |
 | Extras | — | LR / augmentation sweeps |
 | **Test mIoU** | 0.5316 | **0.7224** |
+
+---
+
+## Pipeline
+
+```
+LandCover.ai → tiling (512², 64px overlap) → Albumentations augmentation
+→ U-Net baseline → EfficientNet-B0 + Dice/Focal → evaluation → TorchScript demo
+```
+
+Each stage maps to a notebook in `notebooks/`: week-1 EDA → week-2 data
+engineering → week-3 U-Net baseline → week-4 pretrained encoder + loss/sweeps →
+week-5 evaluation.
 
 ---
 
@@ -92,6 +134,21 @@ The pretrained model improved mean IoU by **+0.19** (0.5316 → 0.7224) over the
 from-scratch baseline. The remaining weak classes are building and road —
 small-object classes with high recall but lower precision, the classic
 imbalance/boundary failure mode.
+
+### Ablation
+
+Every run shares the same tiles, splits, and test set (logged in
+`week4_outputs/experiment_log.csv`), so each step's contribution is isolated:
+
+| Run | Encoder | Loss | Test mIoU |
+|---|---|---|---|
+| W3 baseline | U-Net from scratch | cross-entropy | 0.5316 |
+| A | EfficientNet-B0 | weighted cross-entropy | 0.6720 |
+| B | EfficientNet-B0 | 0.5·Dice + 0.5·Focal | 0.7046 |
+| **Final** | EfficientNet-B0 | Dice+Focal + LR/aug sweeps | **0.7224** |
+
+Pretraining alone (A) adds +0.14; Dice+Focal on top (B) adds another +0.03,
+mostly by rescuing building (0.42 → 0.51) and road (0.36 → 0.41) IoU.
 
 ### Confusion matrix
 
@@ -161,6 +218,19 @@ python app.py          # opens local Gradio UI at http://127.0.0.1:7860
 ---
 
 ## Reproducing the model
+
+Training config (best run, `notebooks/week-4-finetuning.ipynb`):
+
+| Setting | Value |
+|---|---|
+| Input size | 512 × 512 (RGB, uint8, /255) |
+| Batch size | 128 |
+| Optimizer | Adam, lr 5e-5 (sweep also tried 1e-4) |
+| Scheduler | ReduceLROnPlateau on val mIoU, patience 3 |
+| Epochs | 30 (early stopping, patience 6) |
+| Loss | 0.5 · Dice + 0.5 · Focal (γ=2), class-weighted |
+| Augmentation | RandomBrightnessContrast, RandomRotate90, HorizontalFlip (p=0.5) |
+| Best val / test mIoU | 0.7124 / 0.7224 |
 
 ```bash
 # 1. tiles + splits: utils.py (split_images) from notebooks/week-3-unet.ipynb
