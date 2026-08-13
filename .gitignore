@@ -9,6 +9,7 @@ archive/
 results/
 week4_outputs/
 week5_outputs/
+week3_outputs/
 # Python
 __pycache__/
-*.pycaerial-segmentation-efficientnet-b0/
+*.pyc
