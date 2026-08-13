@@ -21,6 +21,8 @@ The project compares a from-scratch U-Net baseline against a U-Net with a
 pretrained EfficientNet-B0 encoder under identical data, loss, and evaluation
 conditions.
 
+---
+
 ## Dataset
 
 [LandCover.ai](https://zenodo.org/record/5293908) — 41 high-resolution aerial
@@ -39,6 +41,8 @@ benchmarks.
 pixel value = class id). Class distribution is heavily imbalanced (background
 dominates), which motivates the Dice+Focal loss used later.
 
+---
+
 ## Models
 
 | | Baseline | Improved |
@@ -48,15 +52,28 @@ dominates), which motivates the Dice+Focal loss used later.
 | Extras | — | LR / augmentation sweeps |
 | **Test mIoU** | 0.5316 | **0.7224** |
 
+---
+
 ## Architecture
 
-![Architecture](assets/architecture.png)
+### Custom U-Net (Baseline)
 
-*U-Net with EfficientNet-B0 encoder; decoder stages up-convolve and concat the
-matching encoder stages via skip connections.*
+![Baseline Architecture](assets/architecture_baseline.png)
 
-Inputs larger than 512 px are tiled with 64 px overlap; logits are averaged
-across overlapping tiles before argmax.
+*U-Net from scratch with encoder channels: 32 → 64 → 128 → 256 → 512, skip
+connections, and transposed-convolution decoder.*
+
+### EfficientNet-B0 U-Net (Improved)
+
+![Pretrained Architecture](assets/architecture_pretrained.png)
+
+*U-Net with EfficientNet-B0 encoder (ImageNet-pretrained); decoder stages
+up-convolve and concat the matching encoder stages via skip connections.*
+
+Input images larger than 512 px are tiled with 64 px overlap; logits are
+averaged across overlapping tiles before argmax.
+
+---
 
 ## Results
 
@@ -95,18 +112,22 @@ perturbations:
 
 ![Robustness grid](assets/week5_robustness_grid.png)
 
+---
+
 ## Evaluation
 
 Full evaluation (per-class IoU/Dice, confusion matrix, failure analysis,
 robustness checks): [`WEEK5_EVALUATION.md`](WEEK5_EVALUATION.md) and
 `notebooks/week-5-evaluation.ipynb`.
 
+---
+
 ## Deployment
 
 The best model was exported to **TorchScript** and verified against the
 original PyTorch model:
 
-```text
+```
 models/
 └── traced_unet.pt   (25 MB, CPU inference ~1 s/tile)
 ```
@@ -120,19 +141,24 @@ pip install -r requirements.txt
 python app.py          # opens local Gradio UI at http://127.0.0.1:7860
 ```
 
+---
+
 ## Project structure
 
 ```
-├── app.py                         # Gradio demo (TorchScript inference)
-├── export_model.py                # .pth -> traced TorchScript module
-├── utils.py                       # tiling, dataset, training utilities
-├── requirements.txt               # minimal demo deps
-├── WEEK5_EVALUATION.md            # metrics, failure modes, robustness
-├── models/traced_unet.pt          # exported model
-├── assets/                        # example outputs (demo, galleries, figures)
-├── notebooks/                     # week-1 EDA … week-5 evaluation
-└── aerial-segmentation-efficientnet-b0/   # HF Space (Gradio, ZeroGPU)
+├ app.py                         # Gradio demo (TorchScript inference)
+├ export_model.py                # .pth -> traced TorchScript module
+├ utils.py                       # tiling, dataset, training utilities
+├ requirements.txt               # minimal demo deps
+├ WEEK5_EVALUATION.md            # metrics, failure modes, robustness
+├ models/
+│   └── traced_unet.pt           # exported model
+├ assets/                        # example outputs (demo, galleries, figures)
+├ notebooks/                     # week-1 EDA … week-5 evaluation
+└ aerial-segmentation-efficientnet-b0/   # HF Space (Gradio, ZeroGPU)
 ```
+
+---
 
 ## Reproducing the model
 
@@ -150,6 +176,8 @@ Week-by-week journey: `notebooks/week-1-sample-eda.ipynb` (EDA) →
 `week-3-unet.ipynb` (baseline) → `week-4-finetuning.ipynb` (pretrained encoder,
 Dice+Focal, sweeps) → `week-5-evaluation.ipynb` (analysis).
 
+---
+
 ## Key finding
 
 Transfer learning + loss engineering works: the pretrained EfficientNet-B0
@@ -158,6 +186,8 @@ set versus **0.5316** for the from-scratch U-Net with plain cross-entropy —
 a 36% relative improvement, driven mostly by better recall on the rare
 building/road classes.
 
+---
+
 ## Future improvements
 
 - Tiled inference for arbitrarily large aerial images (already done in the demo; extend to evaluation)
@@ -165,6 +195,8 @@ building/road classes.
 - Boundary-aware losses (e.g. boundary-weighted Dice) for road/building edges
 - Additional backbones (ResNet34, DeepLabV3+ head) and ensembling
 - Multi-class thresholding / post-processing to close the road precision gap
+
+---
 
 ## Portfolio summary
 
@@ -177,6 +209,15 @@ dataloaders) through a rigorous evaluation (per-class metrics, confusion
 matrix, robustness checks) to a deployed TorchScript model behind an upload-
 and-infer Gradio demo.*
 
+---
+
 ## License
 
 MIT — see [LICENSE](LICENSE). LandCover.ai is research-use; verify before redistribution.
+
+---
+
+## Acknowledgements
+
+This project was inspired by the comparison methodology and results reported in
+the [hs4work-done/Aerial-Image-Semantic-Segmentation](https://github.com/hs4work-done/Aerial-Image-Semantic-Segmentation) repository, which provided a clean reference architecture and evaluation framework.
