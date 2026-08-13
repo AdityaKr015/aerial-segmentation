@@ -5,10 +5,10 @@ classes (background, building, woodland, water, road) with a U-Net trained in
 PyTorch on the **LandCover.ai** dataset — from a from-scratch baseline to a
 pretrained-encoder model, evaluated rigorously and shipped as a deployed demo.
 
-**Test mIoU: 0.7224 | Pixel accuracy: 0.9217 | +0.19 mIoU over baseline**
+**Test mIoU: 0.7224     |     Pixel accuracy: 0.9217     |     +0.19 mIoU over baseline**
 
 ![Example](assets/demo_example.png)
-*Left:- input*                *Center:- segmentation overlay*              *Right: predicted class map*
+**Left:- input**        |        **Center:- segmentation overlay**      |        **Right: predicted class map**
 
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
