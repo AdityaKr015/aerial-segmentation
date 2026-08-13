@@ -220,4 +220,4 @@ MIT — see [LICENSE](LICENSE). LandCover.ai is research-use; verify before redi
 ## Acknowledgements
 
 This project was inspired by the comparison methodology and results reported in
-the [hs4work-done/Aerial-Image-Semantic-Segmentation](https://github.com/hs4work-done/Aerial-Image-Semantic-Segmentation) repository, which provided a clean reference architecture and evaluation framework.
+the https://www.kaggle.com/code/chrisnick92/deeplearning-on-landcoverai, which provided a clean reference architecture and evaluation framework.
