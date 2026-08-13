@@ -10,18 +10,21 @@ pretrained-encoder model, evaluated rigorously and shipped as a deployed demo.
 ![Example](assets/demo_example.png)
 *Left: input · center: segmentation overlay · right: predicted class map*
 
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Gradio](https://img.shields.io/badge/Gradio-F97316?logo=gradio&logoColor=white)](https://www.gradio.app/)
+[![Hugging Face Space](https://img.shields.io/badge/Hugging_Face-Space_Live-blue?logo=huggingface&logoColor=white)](https://huggingface.co/spaces/AdiKr25/aerial-segmentation-efficientnet-b0)
+[![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com)
+[![Marimo](https://img.shields.io/badge/editable%20with-marimo-7DB4D3)](https://marimo.io)
+[![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 ---
 
 ## Problem
 
 Given an aerial/drone image, assign every pixel to one of five land-cover
-classes — `background, building, woodland, water, road`. Formally:
-
-```
-input:  RGB image  I ∈ R^(H×W×3)
-output: class map  M ∈ {0, ..., 4}^(H×W)
-model:  fθ(I) → M, trained with a weighted pixel-wise loss
-```
+classes — `background, building, woodland, water, road`.
 
 Aerial imagery is heavily class-imbalanced (background/vegetation dominate),
 so the main challenge is recovering the rare but important classes (building,
@@ -44,7 +47,7 @@ conditions.
 
 ## Dataset
 
-[LandCover.ai](https://zenodo.org/record/5293908) — 41 aerial orthophotos of
+[LandCover.ai](https://www.kaggle.com/datasets/adrianboguszewski/landcoverai) — 41 aerial orthophotos of
 Poland covering **216 km²**: 33 at 25 cm resolution (~9000×9500 px) and 8 at
 50 cm (~4200×4700 px). Tiled into 512×512 patches with the official splitter
 (stride-512 grid, edge tiles dropped), so results are comparable to published
@@ -83,16 +86,27 @@ Background + woodland cover ~92% of pixels while building (~0.9%) and road
 
 ---
 
+## Tools
+
+| Tool | Used for |
+|---|---|
+| PyTorch, `segmentation-models-pytorch` | model definition, training, TorchScript export |
+| Albumentations | image/mask augmentation pipeline |
+| U-Net (from scratch) → EfficientNet-B0 | baseline vs pretrained backbone |
+| Dice + Focal loss | class-imbalance handling |
+| Gradio | upload-and-infer demo |
+| Kaggle | week 1–2 notebooks (EDA, data engineering) |
+| molab (marimo) | week 3–5 notebooks (training, evaluation) |
+| Hugging Face Spaces | deployed demo |
+
+---
+
 ## Pipeline
 
 ```
 LandCover.ai → tiling (512², 64px overlap) → Albumentations augmentation
 → U-Net baseline → EfficientNet-B0 + Dice/Focal → evaluation → TorchScript demo
 ```
-
-Each stage maps to a notebook in `notebooks/`: week-1 EDA → week-2 data
-engineering → week-3 U-Net baseline → week-4 pretrained encoder + loss/sweeps →
-week-5 evaluation.
 
 ---
 
@@ -169,13 +183,7 @@ perturbations:
 
 ![Robustness grid](assets/week5_robustness_grid.png)
 
----
-
-## Evaluation
-
-Full evaluation (per-class IoU/Dice, confusion matrix, failure analysis,
-robustness checks): [`WEEK5_EVALUATION.md`](WEEK5_EVALUATION.md) and
-`notebooks/week-5-evaluation.ipynb`.
+Full evaluation details (failure analysis, robustness data): [`WEEK5_EVALUATION.md`](WEEK5_EVALUATION.md).
 
 ---
 
@@ -248,16 +256,6 @@ Dice+Focal, sweeps) → `week-5-evaluation.ipynb` (analysis).
 
 ---
 
-## Key finding
-
-Transfer learning + loss engineering works: the pretrained EfficientNet-B0
-U-Net with Dice+Focal loss reached **0.7224 mean IoU** on the LandCover.ai test
-set versus **0.5316** for the from-scratch U-Net with plain cross-entropy —
-a 36% relative improvement, driven mostly by better recall on the rare
-building/road classes.
-
----
-
 ## Future improvements
 
 - Tiled inference for arbitrarily large aerial images (already done in the demo; extend to evaluation)
@@ -270,14 +268,10 @@ building/road classes.
 
 ## Portfolio summary
 
-*Trained a semantic segmentation U-Net (EfficientNet-B0 encoder) to classify
-every pixel of aerial imagery into 5 land-cover classes, reaching 0.72 mean IoU
-on held-out LandCover.ai test tiles — up from a 0.53 from-scratch U-Net baseline
-via transfer learning, Dice+Focal loss, and LR/augmentation sweeps. Built the
-full ML lifecycle from a validated data pipeline (tiling, augmentation,
-dataloaders) through a rigorous evaluation (per-class metrics, confusion
-matrix, robustness checks) to a deployed TorchScript model behind an upload-
-and-infer Gradio demo.*
+*A U-Net with an ImageNet-pretrained EfficientNet-B0 encoder classifying every
+pixel of aerial imagery into 5 land-cover classes at 0.72 mean IoU (up from a
+0.53 from-scratch baseline), built end-to-end — data pipeline, training,
+evaluation — and shipped as a TorchScript model behind a deployed Gradio demo.*
 
 ---
 
@@ -289,5 +283,4 @@ MIT — see [LICENSE](LICENSE). LandCover.ai is research-use; verify before redi
 
 ## Acknowledgements
 
-This project was inspired by the comparison methodology and results reported in
-the https://www.kaggle.com/code/chrisnick92/deeplearning-on-landcoverai, which provided a clean reference architecture and evaluation framework.
+Implementation and learnings based on [this notebook](https://www.kaggle.com/code/chrisnick92/deeplearning-on-landcoverai), which provides a step-by-step implementation with explanation.
