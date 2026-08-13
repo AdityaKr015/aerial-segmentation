@@ -23,7 +23,21 @@ pretrained-encoder model, evaluated rigorously and shipped as a deployed demo.
 
 ## Contents
 
-- [Problem](#problem) · [Research question](#research-question) · [Dataset](#dataset) · [Models](#models) · [Tools](#tools) · [Pipeline](#pipeline) · [Architecture](#architecture) · [Results](#results) · [Deployment](#deployment) · [Project structure](#project-structure) · [Reproducing the model](#reproducing-the-model) · [Future improvements](#future-improvements) · [Portfolio summary](#portfolio-summary) · [License](#license) · [Acknowledgements](#acknowledgements)
+- [Problem](#problem)
+- [Research question](#research-question)
+- [Dataset](#dataset)
+- [Models](#models)
+- [Tools](#tools)
+- [Pipeline](#pipeline)
+- [Architecture](#architecture)
+- [Results](#results)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Reproducing the model](#reproducing-the-model)
+- [Future improvements](#future-improvements)
+- [Portfolio summary](#portfolio-summary)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
 
 ## Quickstart
 
@@ -39,7 +53,7 @@ Or try it online: **[Open demo](https://huggingface.co/spaces/AdiKr25/aerial-seg
 ## Problem
 
 Given an aerial/drone image, assign every pixel to one of five land-cover
-classes — `background, building, woodland, water, road`.
+classes:- `background, building, woodland, water, road`.
 
 Aerial imagery is heavily class-imbalanced (background/vegetation dominate),
 so the main challenge is recovering the rare but important classes (building,
@@ -75,7 +89,7 @@ comparable to published benchmarks.
 | Test | 1,602 |
 | **Total** | **10,674** |
 
-**Classes** (single-channel masks, pixel value = class id), with area coverage:
+**Classes** (single-channel masks, pixel value = class id), with area coverage:-
 
 | Class | Area (km²) | Label |
 |---|---:|---:|
@@ -152,7 +166,7 @@ averaged across overlapping tiles before argmax.
 
 ## Results
 
-Held-out test set (1,602 tiles, no overlap with training):
+Held-out test set (1,602 tiles, no overlap with training):-
 
 | class      | IoU    | Dice   | precision | recall |
 |------------|--------|--------|-----------|--------|
@@ -163,7 +177,7 @@ Held-out test set (1,602 tiles, no overlap with training):
 | road       | 0.4600 | 0.6301 | 0.5032    | 0.8428 |
 | **mean**   | **0.7224** | — | **acc 0.9217** | — |
 
-The pretrained model improved mean IoU by **+0.19** (0.5316 → 0.7224) over the
+The pretrained model improved mean IoU by **+0.19** (0.5316 -> 0.7224) over the
 from-scratch baseline. The remaining weak classes are building and road —
 small-object classes with high recall but lower precision, the classic
 imbalance/boundary failure mode.
@@ -190,7 +204,7 @@ mostly by rescuing building (0.42 → 0.51) and road (0.36 → 0.41) IoU.
 
 ### Prediction galleries
 
-Best 10 predictions (left) and worst 10 (right) on the test set:
+Best 10 predictions (left) and worst 10 (right) on the test set:-
 
 ![Best 10](assets/week5_best10.png)
 
@@ -199,7 +213,7 @@ Best 10 predictions (left) and worst 10 (right) on the test set:
 ### Robustness
 
 Performance under brightness/contrast shift, Gaussian noise, and combined
-perturbations:
+perturbations:-
 
 ![Robustness grid](assets/week5_robustness_grid.png)
 
@@ -219,7 +233,7 @@ models/
 
 It runs behind a Gradio app: upload an aerial image → colorized 5-class overlay.
 
-**Live demo:** [Open demo](https://huggingface.co/spaces/AdiKr25/aerial-segmentation-efficientnet-b0)
+**Live demo:-** [Open demo](https://huggingface.co/spaces/AdiKr25/aerial-segmentation-efficientnet-b0)
 
 ```bash
 pip install -r requirements.txt
@@ -247,7 +261,7 @@ python app.py          # opens local Gradio UI at http://127.0.0.1:7860
 
 ## Reproducing the model
 
-Training config (best run, [`notebooks/week-4-finetuning.ipynb`](notebooks/week-4-finetuning.ipynb)):
+Training config (best run, [`notebooks/week-4-finetuning.ipynb`](notebooks/week-4-finetuning.ipynb)):-
 
 | Setting | Value |
 |---|---|
@@ -269,12 +283,15 @@ python export_model.py        # best_week4_model.pth -> models/traced_unet.pt
 The traced module expects the exact training preprocessing: uint8 BGR, / 255,
 no ImageNet normalization (`app.py` replicates this).
 
-Week-by-week journey: [`week-1-sample-eda.ipynb`](notebooks/week-1-sample-eda.ipynb)
-(EDA) → [`week-2-data-engineering-landcoverai.ipynb`](notebooks/week-2-data-engineering-landcoverai.ipynb)
-(tiling, augmentation, loaders) → [`week-3-unet.ipynb`](notebooks/week-3-unet.ipynb)
-(baseline) → [`week-4-finetuning.ipynb`](notebooks/week-4-finetuning.ipynb)
-(pretrained encoder, Dice+Focal, sweeps) → [`week-5-evaluation.ipynb`](notebooks/week-5-evaluation.ipynb)
-(analysis).
+Week-by-week journey:
+
+| Week | Notebook | What was done |
+|---|---|---|
+| 1 | [`week-1-sample-eda.ipynb`](notebooks/week-1-sample-eda.ipynb) | EDA on the sample dataset |
+| 2 | [`week-2-data-engineering-landcoverai.ipynb`](notebooks/week-2-data-engineering-landcoverai.ipynb) | Tiling, augmentation, dataloaders |
+| 3 | [`week-3-unet.ipynb`](notebooks/week-3-unet.ipynb) | U-Net baseline |
+| 4 | [`week-4-finetuning.ipynb`](notebooks/week-4-finetuning.ipynb) | Pretrained encoder, Dice+Focal, sweeps |
+| 5 | [`week-5-evaluation.ipynb`](notebooks/week-5-evaluation.ipynb) | Full evaluation & analysis |
 
 ---
 
