@@ -7,8 +7,10 @@ output/
 outputs/
 archive/
 results/
-week4_outputs/
-week5_outputs/
+week4_outputs/*
+!week4_outputs/experiment_log.csv
+week5_outputs/*
+!week5_outputs/week5_metrics.csv
 week3_outputs/
 # Python
 __pycache__/

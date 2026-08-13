@@ -21,6 +21,21 @@ pretrained-encoder model, evaluated rigorously and shipped as a deployed demo.
 
 ---
 
+## Contents
+
+- [Problem](#problem) · [Research question](#research-question) · [Dataset](#dataset) · [Models](#models) · [Tools](#tools) · [Pipeline](#pipeline) · [Architecture](#architecture) · [Results](#results) · [Deployment](#deployment) · [Project structure](#project-structure) · [Reproducing the model](#reproducing-the-model) · [Future improvements](#future-improvements) · [Portfolio summary](#portfolio-summary) · [License](#license) · [Acknowledgements](#acknowledgements)
+
+## Quickstart
+
+```bash
+pip install -r requirements.txt
+python app.py          # opens local Gradio UI at http://127.0.0.1:7860
+```
+
+Or try it online: **[Open demo](https://huggingface.co/spaces/AdiKr25/aerial-segmentation-efficientnet-b0)**.
+
+---
+
 ## Problem
 
 Given an aerial/drone image, assign every pixel to one of five land-cover
@@ -47,11 +62,11 @@ conditions.
 
 ## Dataset
 
-[LandCover.ai](https://www.kaggle.com/datasets/adrianboguszewski/landcoverai) — 41 aerial orthophotos of
-Poland covering **216 km²**: 33 at 25 cm resolution (~9000×9500 px) and 8 at
-50 cm (~4200×4700 px). Tiled into 512×512 patches with the official splitter
-(stride-512 grid, edge tiles dropped), so results are comparable to published
-benchmarks.
+**Dataset:** [LandCover.ai](https://www.kaggle.com/datasets/adrianboguszewski/landcoverai) — 41
+aerial orthophotos of Poland covering **216 km²**: 33 at 25 cm resolution
+(~9000×9500 px) and 8 at 50 cm (~4200×4700 px). Tiled into 512×512 patches with
+the official splitter (stride-512 grid, edge tiles dropped), so results are
+comparable to published benchmarks.
 
 | Split | Tiles |
 |---|---:|
@@ -103,10 +118,14 @@ Background + woodland cover ~92% of pixels while building (~0.9%) and road
 
 ## Pipeline
 
-```
-LandCover.ai → tiling (512², 64px overlap) → Albumentations augmentation
-→ U-Net baseline → EfficientNet-B0 + Dice/Focal → evaluation → TorchScript demo
-```
+| # | Stage | What happens |
+|---|---|---|
+| 1 | Data prep | Tile 41 orthophotos into 10,674 512² patches (official splitter), 70/15/15 split |
+| 2 | Augmentation | Flips / rotation / color jitter via Albumentations, applied identically to image + mask |
+| 3 | Baseline | U-Net from scratch + cross-entropy → test mIoU 0.53 |
+| 4 | Improvement | EfficientNet-B0 encoder + Dice/Focal loss, LR/aug sweeps → test mIoU 0.72 |
+| 5 | Evaluation | Per-class metrics, confusion matrix, robustness checks |
+| 6 | Deploy | Export to TorchScript → Gradio demo → Hugging Face Spaces |
 
 ---
 
@@ -152,7 +171,8 @@ imbalance/boundary failure mode.
 ### Ablation
 
 Every run shares the same tiles, splits, and test set (logged in
-`week4_outputs/experiment_log.csv`), so each step's contribution is isolated:
+[`experiment_log.csv`](week4_outputs/experiment_log.csv)), so each step's
+contribution is isolated:
 
 | Run | Encoder | Loss | Test mIoU |
 |---|---|---|---|
@@ -199,7 +219,7 @@ models/
 
 It runs behind a Gradio app: upload an aerial image → colorized 5-class overlay.
 
-**Live demo:** [huggingface.co/spaces/AdiKr25/aerial-segmentation-efficientnet-b0](https://huggingface.co/spaces/AdiKr25/aerial-segmentation-efficientnet-b0)
+**Live demo:** [Open demo](https://huggingface.co/spaces/AdiKr25/aerial-segmentation-efficientnet-b0)
 
 ```bash
 pip install -r requirements.txt
@@ -227,7 +247,7 @@ python app.py          # opens local Gradio UI at http://127.0.0.1:7860
 
 ## Reproducing the model
 
-Training config (best run, `notebooks/week-4-finetuning.ipynb`):
+Training config (best run, [`notebooks/week-4-finetuning.ipynb`](notebooks/week-4-finetuning.ipynb)):
 
 | Setting | Value |
 |---|---|
@@ -249,10 +269,12 @@ python export_model.py        # best_week4_model.pth -> models/traced_unet.pt
 The traced module expects the exact training preprocessing: uint8 BGR, / 255,
 no ImageNet normalization (`app.py` replicates this).
 
-Week-by-week journey: `notebooks/week-1-sample-eda.ipynb` (EDA) →
-`week-2-data-engineering-landcoverai.ipynb` (tiling, augmentation, loaders) →
-`week-3-unet.ipynb` (baseline) → `week-4-finetuning.ipynb` (pretrained encoder,
-Dice+Focal, sweeps) → `week-5-evaluation.ipynb` (analysis).
+Week-by-week journey: [`week-1-sample-eda.ipynb`](notebooks/week-1-sample-eda.ipynb)
+(EDA) → [`week-2-data-engineering-landcoverai.ipynb`](notebooks/week-2-data-engineering-landcoverai.ipynb)
+(tiling, augmentation, loaders) → [`week-3-unet.ipynb`](notebooks/week-3-unet.ipynb)
+(baseline) → [`week-4-finetuning.ipynb`](notebooks/week-4-finetuning.ipynb)
+(pretrained encoder, Dice+Focal, sweeps) → [`week-5-evaluation.ipynb`](notebooks/week-5-evaluation.ipynb)
+(analysis).
 
 ---
 
@@ -277,7 +299,7 @@ evaluation — and shipped as a TorchScript model behind a deployed Gradio demo.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). LandCover.ai is research-use; verify before redistribution.
+MIT — see [LICENSE](LICENSE). LandCover.ai is research-use. 
 
 ---
 
